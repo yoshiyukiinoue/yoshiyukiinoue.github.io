@@ -10,6 +10,7 @@ on:
 
 permissions:
   contents: write
+  actions: write            # deploy.yml を起動するために必要
 
 jobs:
   update:
@@ -24,6 +25,8 @@ jobs:
           ADS_DEV_KEY: ${{ secrets.ADS_DEV_KEY }}
         run: python3 scripts/build_publications.py
       - name: Commit and push if changed
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -34,4 +37,7 @@ jobs:
           else
             git commit -m "content: update publications from SciX"
             git push
+            # GITHUB_TOKEN による push では deploy.yml (on: push) が起動しないため、
+            # 明示的にデプロイを起動してサイトへ反映する
+            gh workflow run deploy.yml --ref main
           fi
