@@ -19,7 +19,8 @@ SCIX = "https://scixplorer.org"
 LIB_ALL = "r0HdPWXHQKOV8kUwuZDq5Q"  # 全論文ライブラリ
 SITE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MAX_AUTHORS = 5
-BOLD_NAME = "Inoue"  # この姓を太字にする
+# 太字にするのは井上芳幸本人のみ(Inoue, S. や Inoue, A. K. など同姓の別人は対象外)
+BOLD_AUTHOR = re.compile(r"^Inoue, Y(oshiyuki\b.*|\.?)$")
 
 
 def api_get(path):
@@ -43,13 +44,13 @@ def fetch_docs():
 
 
 def short_authors(authors):
-    """'Lastname, F. M.' のリストを短縮表記に。Inoue は太字。"""
+    """'Lastname, F. M.' のリストを短縮表記に。井上芳幸本人のみ太字。"""
     def fmt(a):
         parts = a.split(", ")
         last = parts[0]
         ini = " ".join(w[0] + "." for w in parts[1].split()) if len(parts) > 1 else ""
         s = f"{last}, {ini}".strip().rstrip(",")
-        return f"**{s}**" if last == BOLD_NAME else s
+        return f"**{s}**" if BOLD_AUTHOR.match(a.strip()) else s
     out = [fmt(a) for a in authors[:MAX_AUTHORS]]
     if len(authors) > MAX_AUTHORS:
         out.append("et al.")
